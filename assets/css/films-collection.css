@@ -1,0 +1,49 @@
+/* Poster collection: existing film photographs and original portfolio typography. */
+.project-directory.films-collection { min-height:100svh; padding:clamp(130px,14vh,180px) clamp(22px,7.5vw,160px) 80px; }
+.films-collection .project-directory-backdrops { position:fixed; inset:0; }
+.films-collection::after { position:fixed; background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.55) 40%,rgba(0,0,0,.76)),linear-gradient(0deg,rgba(11,11,11,.85),transparent 75%); }
+.films-collection .films-collection-heading { width:100%; max-width:1600px; margin:0 auto 34px; }
+.casey-theme .films-collection-label { font-size:11px; line-height:1.5; letter-spacing:.16em; margin:0 0 6px; }
+.films-collection-mobile-count { display:none; }
+.casey-theme .films-collection h1 { font-size:clamp(28px,2.6vw,46px); font-weight:650; line-height:1.08; letter-spacing:-.035em; max-width:1120px; margin:0; }
+.films-collection-intro { display:block; }
+.casey-theme .films-collection-description { font-size:clamp(13px,1.1vw,18px); line-height:1.6; margin:10px 0 32px; }
+.films-collection .project-directory-filters { justify-content:flex-start; flex-wrap:nowrap; gap:clamp(20px,2.6vw,44px); overflow-x:auto; padding:0 0 14px; scrollbar-width:none; }
+.films-collection .project-directory-filters::-webkit-scrollbar { display:none; }
+.casey-theme .films-collection .project-directory-filters button { position:relative; flex-shrink:0; font-size:clamp(10px,.78vw,13px); line-height:1.6; letter-spacing:.1em; padding:0; }
+.films-collection .project-directory-filters button::after { content:''; position:absolute; left:0; right:0; bottom:-10px; height:2px; background:currentColor; opacity:0; transition:opacity .2s ease; }
+.films-collection .project-directory-filters button[aria-pressed=true]::after { opacity:1; }
+.film-poster-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px 28px; width:100%; max-width:1600px; margin:0 auto; }
+.film-poster { position:relative; display:block; aspect-ratio: .725; min-width:0; overflow:hidden; border-radius:12px; border:1px solid rgba(238,209,208,.14); background:#171717; isolation:isolate; }
+.film-poster::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 48%,rgba(0,0,0,.27) 66%,rgba(17,17,17,.94)); }
+.film-poster-image { position:absolute; inset:0; z-index:-2; display:block; width:100%; height:100%; object-fit:cover; transition:transform .45s ease; }
+.film-poster:hover .film-poster-image,.film-poster:focus-visible .film-poster-image { transform:scale(1.025); }
+.casey-theme .film-poster-category { position:absolute; top:20px; left:22px; right:20px; margin:0; font-size:9px; font-weight:500; line-height:1.5; letter-spacing:.25em; text-transform:uppercase; color:#fff; }
+.film-poster-caption { position:absolute; inset:auto 20px 20px; display:flex; align-items:flex-end; justify-content:space-between; gap:14px; color:#fff; }
+.casey-theme .film-poster h2 { font-size:clamp(14px,1.2vw,21px); font-weight:450; line-height:1.25; letter-spacing:-.025em; margin:0; overflow-wrap:anywhere; }
+.film-poster-play { display:grid; place-items:center; flex:0 0 32px; width:32px; height:32px; margin-bottom:1px; border-radius:50%; background:#fff; color:#111; transition:transform .2s ease; }
+.film-poster:hover .film-poster-play,.film-poster:focus-visible .film-poster-play { transform:scale(1.08); }
+.films-collection .project-directory-empty { width:100%; max-width:1600px; text-align:left; margin:20px auto; }
+@media(max-width:1100px) {
+ .film-poster-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .casey-theme .film-poster h2 { font-size:clamp(14px,2.1vw,20px); }
+}
+@media(max-width:700px) {
+ .project-directory.films-collection { padding:132px 22px 48px; }
+ .films-collection .films-collection-heading { margin-bottom:20px; }
+ .films-collection-mobile-count { display:inline; }
+ .films-collection-intro { display:none; }
+ .casey-theme .films-collection-label { font-size:10px; margin-bottom:9px; }
+ .casey-theme .films-collection h1 { font-size:clamp(24px,5.5vw,36px); line-height:1.1; }
+ .casey-theme .films-collection-description { font-size:12px; line-height:1.6; margin:10px 0 25px; }
+ .films-collection .project-directory-filters { gap:clamp(12px,2.8vw,22px); padding-bottom:12px; }
+ .casey-theme .films-collection .project-directory-filters button { font-size:clamp(8px,2vw,11px); letter-spacing:.06em; }
+ .film-poster-grid { gap:14px 12px; }
+ .film-poster { border-radius:9px; }
+ .casey-theme .film-poster-category { top:12px; left:12px; right:10px; font-size:7px; letter-spacing:.18em; }
+ .film-poster-caption { inset:auto 11px 12px; gap:8px; }
+ .casey-theme .film-poster h2 { font-size:clamp(11px,2.9vw,15px); line-height:1.25; }
+ .film-poster-play { flex-basis:24px; width:24px; height:24px; }
+ .film-poster-play svg { width:13px; height:13px; }
+}
+@media(prefers-reduced-motion:reduce) { .film-poster-image,.film-poster-play,.films-collection .project-directory-filters button::after { transition:none; } }

@@ -14,7 +14,8 @@
  const release=nodes=>gsap.set(nodes,{clearProps:'transform,opacity,visibility,clipPath,filter,willChange'});
  function prepareSelection(link){
   document.querySelectorAll('[data-motion-selected],[data-motion-image]').forEach(el=>{el.removeAttribute('data-motion-selected');el.removeAttribute('data-motion-image')});
-  link.setAttribute('data-motion-selected','');
+  const title=link.classList.contains('film-poster')?link.querySelector('h2'):link;
+  title.setAttribute('data-motion-selected','');
   const directory=link.closest('[data-project-directory]'),slide=link.closest('[data-casey-slide]');
   const image=directory?[...directory.querySelectorAll('[data-project-image]')].find(img=>img.dataset.projectImage===link.dataset.projectName):slide?.querySelector('.casey-slide-video');
   if(image&&(image.naturalWidth||image.videoWidth))image.setAttribute('data-motion-image','');

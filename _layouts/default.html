@@ -42,7 +42,7 @@ layout: compress
 <body class="casey-theme{% if page.url == '/' %} casey-home{% endif %}">
 <header class="casey-nav">
 <a class="casey-wordmark" href="{{ '/' | relative_url }}" aria-label="Sunil Tamang home">SUNIL<br>TAMANG</a>
-<a class="casey-nav-work" href="{{ '/films/' | relative_url }}">PROJECTS ( {{ site.data.films.size | prepend: '0' }} )</a>
+<a class="casey-nav-work" href="{{ '/films/' | relative_url }}">{% if page.url == '/films/' %}FILMS{% else %}PROJECTS{% endif %} ( {{ site.data.films.size | prepend: '0' }} )</a>
 <button class="casey-menu-button" type="button" aria-expanded="false" aria-controls="casey-menu">MENU <span aria-hidden="true">( + )</span></button>
 </header>
 <div class="casey-menu" id="casey-menu" role="dialog" aria-modal="true" aria-label="Site navigation" inert hidden>
