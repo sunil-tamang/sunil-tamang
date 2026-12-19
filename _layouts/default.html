@@ -41,7 +41,7 @@ layout: compress
 </head>
 <body class="casey-theme{% if page.url == '/' %} casey-home{% endif %}">
 <header class="casey-nav">
-<a class="casey-wordmark" href="{{ '/' | relative_url }}" aria-label="Sunil Tamang home">SUNIL<br>TAMANG</a>
+<a class="casey-wordmark" href="{{ '/' | relative_url }}" aria-label="Sunil Tamang home"><img src="{{ '/assets/css/images/logo-transparent.png' | relative_url }}" width="1691" height="416" alt="Sunil Tamang"></a>
 <a class="casey-nav-work" href="{{ '/films/' | relative_url }}">{% if page.url == '/films/' %}FILMS{% else %}PROJECTS{% endif %} ( {{ site.data.films.size | prepend: '0' }} )</a>
 <button class="casey-menu-button" type="button" aria-expanded="false" aria-controls="casey-menu">MENU <span aria-hidden="true">( + )</span></button>
 </header>
@@ -61,7 +61,7 @@ layout: compress
 {% unless footerless_pages contains page.url or page.layout == 'still-project' or page.layout == 'film' %}
 <footer class="casey-footer">
 <div class="casey-footer-top"><span>NEPAL · HIMALAYAS · WORLDWIDE</span><a href="{{ '/contact/' | relative_url }}">LET’S MAKE SOMETHING ↗</a></div>
-<a class="casey-footer-name" href="{{ '/' | relative_url }}">SUNIL TAMANG</a>
+<a class="casey-footer-name" href="{{ '/' | relative_url }}"><img src="{{ '/assets/css/images/logo-transparent.png' | relative_url }}" width="1691" height="416" alt="Sunil Tamang"></a>
 <div class="casey-footer-bottom"><span>© {{ site.time | date: '%Y' }} SUNIL TAMANG</span><a href="mailto:{{ site.email }}">{{ site.email }}</a><a href="https://www.instagram.com/sunilghalan_/" target="_blank" rel="noopener">INSTAGRAM ↗</a><button type="button" data-back-top>BACK TO TOP ↑</button></div>
 </footer>
 {% endunless %}
