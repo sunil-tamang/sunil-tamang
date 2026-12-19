@@ -1,64 +1,122 @@
 (() => {
  'use strict';
- const archive=document.querySelector('[data-mountain-archive]');if(!archive)return;
- const buttons=[...archive.querySelectorAll('[data-mountain]')],filters=[...archive.querySelectorAll('[data-mountain-filter]')],images=[...archive.querySelectorAll('.mountain-backgrounds img')];
- const dialog=archive.querySelector('dialog'),content=archive.querySelector('[data-mountain-detail-content]'),more=archive.querySelector('[data-mountain-more]'),status=archive.querySelector('[data-mountain-status]'),empty=archive.querySelector('[data-mountain-empty]');
- const history=archive.querySelector('[data-mountain-history]'),templates=[...archive.querySelectorAll('[data-mountain-record]')];
- const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:700px)'),gsap=window.gsap;
- let filter='all',expanded=false,selected=null,token=0,animation,entry;
- const matches=button=>button.dataset.tags.split(/\s+/).includes(filter);
- async function preview(button){
-  const request=++token,image=images.find(item=>item.dataset.mountainImage===button.dataset.mountain);if(!image)return;
+ const journey=document.querySelector('[data-summit-journey]');if(!journey)return;
+ const stage=journey.querySelector('[data-summit-stage]'),scenes=[...journey.querySelectorAll('[data-summit-scene]')],images=scenes.map(scene=>scene.querySelector('.summit-image')),captions=scenes.map(scene=>scene.querySelector('[data-summit-caption]'));
+ const backplate=journey.querySelector('[data-summit-backplate]'),counter=journey.querySelector('[data-summit-current]'),hint=journey.querySelector('[data-summit-scroll-hint]'),status=journey.querySelector('[data-summit-status]'),loading=journey.querySelector('[data-summit-loading]'),controls=journey.querySelector('[data-summit-controls]');
+ const indexDialog=journey.querySelector('#summit-index'),detail=journey.querySelector('#mountain-detail'),detailContent=journey.querySelector('[data-mountain-detail-content]'),indexOpen=journey.querySelector('[data-summit-index-open]');
+ const indexButtons=[...indexDialog.querySelectorAll('[data-mountain]')],filters=[...indexDialog.querySelectorAll('[data-mountain-filter]')],templates=[...journey.querySelectorAll('[data-mountain-record]')],empty=indexDialog.querySelector('[data-mountain-empty]');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),gsap=window.gsap,ScrollTrigger=window.ScrollTrigger;
+ let active=0,initialized=false,enhanced=false,timeline=null,trigger=null,observer=null,backplateTimer=0,filter='all',opener=null;
+ const loads=new Map();
+ const ready=i=>images[i]?.classList.contains('is-ready');
+ function holdFrame(){
+  clearTimeout(backplateTimer);if(!enhanced||!ready(active))return;
+  const index=active;backplateTimer=setTimeout(()=>{
+   if(index!==active||!ready(index))return;
+   const image=images[index];backplate.sizes=image.sizes||'100vw';
+   if(image.srcset)backplate.srcset=image.srcset;else backplate.removeAttribute('srcset');
+   backplate.src=image.src;
+  },380);
+ }
+ function loadingState(){
+  loading.hidden=!enhanced||ready(active);
+  loading.textContent=images[active]?.classList.contains('has-error')?'PHOTOGRAPH UNAVAILABLE · ARCHIVE IMAGE SHOWN':'LOADING PHOTOGRAPH';
+ }
+ function load(index){
+  if(index<0||index>=images.length)return Promise.resolve(false);
+  if(loads.has(index))return loads.get(index);
+  const image=images[index];
   if(image.dataset.srcset){image.srcset=image.dataset.srcset;delete image.dataset.srcset}
   if(image.dataset.src){image.src=image.dataset.src;delete image.dataset.src}
-  try{await image.decode()}catch{return}if(request!==token)return;
-  images.forEach(item=>item.classList.toggle('is-active',item===image));
-  if(gsap&&!reduced.matches){gsap.killTweensOf(image);gsap.fromTo(image,{scale:1.035,xPercent:.6},{scale:1,xPercent:0,duration:1.2,ease:'power2.out',clearProps:'transform'})}
+  const pending=image.decode().then(()=>{
+   image.classList.add('is-ready');if(index===active){loadingState();holdFrame()}return true;
+  }).catch(()=>{image.classList.add('has-error');if(index===active)loadingState();return false});
+  loads.set(index,pending);return pending;
  }
- function close(){animation?.kill();dialog.close();archive.classList.remove('has-detail');buttons.forEach(button=>button.setAttribute('aria-expanded','false'));history.setAttribute('aria-expanded','false');if(selected&&!selected.hidden)selected.focus({preventScroll:true})}
- function display(button,fragment){
-  animation?.kill();content.replaceChildren(fragment);selected=button;buttons.forEach(item=>item.setAttribute('aria-expanded',String(item===button)));history.setAttribute('aria-expanded',String(button===history));
-  archive.classList.add('has-detail');
-  if(!dialog.open){if(mobile.matches)dialog.showModal();else dialog.show()}
-  dialog.scrollTop=0;
-  if(gsap&&!reduced.matches)animation=gsap.fromTo(content,{x:20,opacity:0},{x:0,opacity:1,duration:.45,ease:'power3.out',clearProps:'transform,opacity'});
-  dialog.querySelector('[data-mountain-close]').focus({preventScroll:true});
+ function mark(index){
+  index=Math.max(0,Math.min(scenes.length-1,index));
+  if(initialized&&active===index)return;
+  initialized=true;active=index;
+  scenes.forEach((scene,i)=>{scene.classList.toggle('is-current',i===index);scene.inert=enhanced&&i!==index;if(enhanced)scene.setAttribute('aria-hidden',String(i!==index));else scene.removeAttribute('aria-hidden');images[i].style.willChange=enhanced&&Math.abs(i-index)<=1?'transform':''});
+  counter.value=String(index+1).padStart(2,'0');hint.textContent=index===scenes.length-1?'SCROLL TO CONTINUE':'SCROLL TO EXPLORE';
+  status.textContent=`${scenes[index].querySelector('h2').textContent}. Mountain ${index+1} of ${scenes.length}.`;
+  loadingState();load(index);holdFrame();
+  if(!navigator.connection?.saveData){load(index-1);load(index+1)}
  }
- function show(button){
-  const template=templates.find(item=>item.dataset.mountainRecord===button.dataset.mountain);if(!template)return;
-  display(button,template.content.cloneNode(true));preview(button);
+ function jump(index,instant=false){
+  index=Math.max(0,Math.min(scenes.length-1,index));
+  if(enhanced&&trigger){
+   const progress=index===0?0:(index+.32)/scenes.length;
+   scrollTo({top:trigger.start+progress*(trigger.end-trigger.start),behavior:instant||reduced.matches?'instant':'smooth'});
+  }else scenes[index].scrollIntoView({behavior:instant||reduced.matches?'instant':'smooth',block:'start'});
+  load(index);
  }
- history.addEventListener('click',()=>{
-  const fragment=document.createDocumentFragment(),heading=document.createElement('h2');heading.id='mountain-detail-title';heading.textContent='Expedition History';fragment.append(heading);
-  templates.forEach(template=>{const section=document.createElement('section'),record=template.content.cloneNode(true);record.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));section.className='mountain-history-record';section.append(record);fragment.append(section)});
-  display(history,fragment);
- });
- function render(){
-  const visible=buttons.filter(matches);buttons.forEach(button=>button.hidden=!visible.includes(button)||!expanded&&visible.indexOf(button)>=15);
-  more.hidden=visible.length<=15;more.textContent=expanded?'Show Less':`Show More ( ${visible.length-15} )`;more.setAttribute('aria-expanded',String(expanded));empty.hidden=visible.length>0;
-  status.textContent=`${expanded?visible.length:Math.min(15,visible.length)} of ${visible.length} mountain records`;
-  const columns=innerWidth>1100?3:innerWidth>700?2:1;archive.querySelector('.mountain-index').style.setProperty('--mountain-rows',Math.max(1,Math.ceil((expanded?visible.length:Math.min(15,visible.length))/columns)));archive.classList.toggle('is-empty',!visible.length);
-  if(selected&&selected.hidden&&dialog.open)close();
+ function teardown(){
+  observer?.disconnect();observer=null;clearTimeout(backplateTimer);
+  trigger?.kill(true);trigger=null;timeline?.kill();timeline=null;
+  if(gsap)gsap.set([...scenes,...images,...captions,stage.querySelector('.summit-atmosphere')],{clearProps:'transform,opacity,visibility'});
+  journey.classList.remove('is-scroll-enhanced');enhanced=false;controls.hidden=true;
+  scenes.forEach((scene,i)=>{scene.inert=false;scene.removeAttribute('aria-hidden');scene.style.removeProperty('z-index');images[i].style.willChange=''});
  }
+ function setup(preserve=false){
+  const previous=trigger?Math.min(scenes.length-1,Math.floor(trigger.progress*scenes.length+.08)):active;
+  teardown();initialized=false;
+  if(!gsap||!ScrollTrigger||reduced.matches){
+   observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{const i=scenes.indexOf(entry.target);if(entry.isIntersecting)load(i);if(entry.isIntersecting&&entry.intersectionRatio>=.55)mark(i)});
+   },{rootMargin:'0px',threshold:[0,.55]});scenes.forEach(scene=>observer.observe(scene));
+   mark(previous);if(preserve)requestAnimationFrame(()=>jump(previous,true));return;
+  }
+  gsap.registerPlugin(ScrollTrigger);enhanced=true;journey.classList.add('is-scroll-enhanced');controls.hidden=false;
+  gsap.set(scenes,{autoAlpha:0});gsap.set(scenes[0],{autoAlpha:1});gsap.set(images,{scale:1.02,yPercent:1,force3D:false});gsap.set(captions,{opacity:0,y:20});gsap.set(captions[0],{opacity:1,y:0});
+  scenes.forEach((scene,i)=>scene.style.zIndex=String(i+1));
+  timeline=gsap.timeline({paused:true,onUpdate:()=>mark(Math.min(scenes.length-1,Math.floor(timeline.time()+.08)))});
+  timeline.fromTo(images[0],{scale:1.02,yPercent:1},{scale:1.085,yPercent:-1.5,duration:1.35,ease:'none',immediateRender:false},0);
+  for(let i=1;i<scenes.length;i++){
+   const start=i-.28;
+   timeline.to(scenes[i],{autoAlpha:1,duration:.45,ease:'none'},start)
+    .set(scenes[i-1],{autoAlpha:0},start+.45)
+    .fromTo(images[i],{scale:1.02,yPercent:1},{scale:1.085,yPercent:-1.5,duration:1.25,ease:'none',immediateRender:false},start)
+    .to(captions[i-1],{opacity:0,y:-16,duration:.18,ease:'none'},start-.04)
+    .to(captions[i],{opacity:1,y:0,duration:.34,ease:'none'},start+.14);
+  }
+  timeline.to(stage.querySelector('.summit-atmosphere'),{xPercent:3,yPercent:-2,duration:scenes.length,ease:'none'},0);
+  trigger=ScrollTrigger.create({trigger:stage,animation:timeline,start:'top top',end:()=>`+=${scenes.length*Math.max(innerHeight,560)*(innerWidth<=800?1.05:1.25)}`,pin:true,pinSpacing:true,scrub:.7,anticipatePin:1,invalidateOnRefresh:true});
+  mark(previous);if(preserve)requestAnimationFrame(()=>jump(previous,true));
+ }
+ function dialogState(){document.body.classList.toggle('summit-dialog-open',indexDialog.open||detail.open)}
+ function returnFocus(){dialogState();if(indexDialog.open||detail.open)return;const target=opener?.isConnected&&!opener.closest('[inert]')?opener:indexOpen;target?.focus({preventScroll:true})}
+ function openRecord(id,source){
+  const template=templates.find(item=>item.dataset.mountainRecord===id);if(!template)return;
+  opener=source;indexDialog.close();detailContent.replaceChildren(template.content.cloneNode(true));detail.scrollTop=0;detail.showModal();dialogState();detail.querySelector('[data-mountain-close]').focus({preventScroll:true});
+ }
+ indexOpen.addEventListener('click',()=>{opener=indexOpen;indexDialog.showModal();dialogState();indexDialog.querySelector('[data-summit-index-close]').focus({preventScroll:true})});
+ journey.querySelector('[data-summit-index-close]').addEventListener('click',()=>indexDialog.close());journey.querySelector('[data-mountain-close]').addEventListener('click',()=>detail.close());
+ [indexDialog,detail].forEach(dialog=>{dialog.addEventListener('close',returnFocus);dialog.addEventListener('cancel',event=>{event.preventDefault();dialog.close()});dialog.addEventListener('keydown',event=>{
+  if(event.key!=='Tab')return;
+  const nodes=[...dialog.querySelectorAll('a[href],button:not([hidden])')].filter(node=>!node.hidden),first=nodes[0],last=nodes.at(-1);
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}
+ })});
+ journey.querySelectorAll('[data-summit-record]').forEach(button=>button.addEventListener('click',()=>openRecord(button.dataset.summitRecord,button)));
+ indexButtons.forEach(button=>button.addEventListener('click',()=>{const i=scenes.findIndex(scene=>scene.dataset.summitScene===button.dataset.mountain);indexDialog.close();requestAnimationFrame(()=>jump(i))}));
  filters.forEach(button=>{
-  const tag=button.dataset.mountainFilter;button.querySelector('[data-filter-count]').textContent=`( ${buttons.filter(item=>item.dataset.tags.split(/\s+/).includes(tag)).length} )`;
-  button.addEventListener('click',()=>{filter=tag;expanded=false;filters.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));render()});
+  const tag=button.dataset.mountainFilter;button.querySelector('[data-filter-count]').textContent=`( ${indexButtons.filter(item=>item.dataset.tags.split(/\s+/).includes(tag)).length} )`;
+  button.addEventListener('click',()=>{filter=tag;filters.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));indexButtons.forEach(item=>item.hidden=!item.dataset.tags.split(/\s+/).includes(filter));empty.hidden=indexButtons.some(item=>!item.hidden)});
  });
- buttons.forEach(button=>{
-  button.addEventListener('pointerenter',()=>preview(button));button.addEventListener('focus',()=>preview(button));button.addEventListener('click',()=>show(button));
-  button.addEventListener('keydown',event=>{
-   const visible=buttons.filter(item=>!item.hidden),index=visible.indexOf(button),columns=getComputedStyle(archive.querySelector('.mountain-index')).gridTemplateColumns.split(' ').length;
-   const rows=Math.ceil(visible.length/columns);
-   const step={ArrowRight:columns>1?rows:1,ArrowLeft:columns>1?-rows:-1,ArrowDown:1,ArrowUp:-1}[event.key];
-   if(step){event.preventDefault();visible[(index+step+visible.length)%visible.length]?.focus()}
-   if(event.key==='Home'||event.key==='End'){event.preventDefault();visible[event.key==='Home'?0:visible.length-1]?.focus()}
-  });
+ indexDialog.querySelector('[data-mountain-history]').addEventListener('click',event=>{
+  opener=event.currentTarget;const fragment=document.createDocumentFragment(),heading=document.createElement('h2');heading.id='mountain-detail-title';heading.textContent='Expedition History';fragment.append(heading);
+  templates.forEach(template=>{const section=document.createElement('section'),record=template.content.cloneNode(true);record.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));section.className='mountain-history-record';section.append(record);fragment.append(section)});
+  indexDialog.close();detailContent.replaceChildren(fragment);detail.scrollTop=0;detail.showModal();dialogState();detail.querySelector('[data-mountain-close]').focus({preventScroll:true});
  });
- matchMedia('(max-width:1100px)').addEventListener('change',render);mobile.addEventListener('change',render);
- more.addEventListener('click',()=>{expanded=!expanded;render()});dialog.querySelector('[data-mountain-close]').addEventListener('click',close);
- dialog.addEventListener('cancel',event=>{event.preventDefault();close()});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dialog.open){event.preventDefault();close()}});
- mobile.addEventListener('change',()=>{if(dialog.open){dialog.close();if(mobile.matches)dialog.showModal();else dialog.show()}});
- reduced.addEventListener('change',()=>{if(!reduced.matches||!gsap)return;animation?.kill();entry?.kill();gsap.killTweensOf(images);gsap.set([content,...images,...archive.querySelectorAll('.mountain-intro>*'),...filters,...buttons,history],{clearProps:'transform,opacity'})});
- render();
- if(gsap&&!reduced.matches)entry=gsap.fromTo([...archive.querySelectorAll('.mountain-intro>*'),...filters,...buttons.filter(b=>!b.hidden),history],{y:14,opacity:0},{y:0,opacity:1,stagger:.025,duration:.65,ease:'power3.out',clearProps:'transform,opacity'});
+ journey.querySelector('[data-summit-prev]').addEventListener('click',()=>jump(active-1));
+ journey.querySelector('[data-summit-next]').addEventListener('click',()=>{if(active<scenes.length-1)jump(active+1);else document.querySelector('.casey-footer')?.scrollIntoView({behavior:reduced.matches?'instant':'smooth'})});
+ document.addEventListener('keydown',event=>{
+  if(event.repeat||indexDialog.open||detail.open||document.body.classList.contains('casey-menu-open')||document.body.classList.contains('contact-modal-open')||event.target.closest('input,textarea,select,button,a,[contenteditable]'))return;
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){const rect=stage.getBoundingClientRect();if(rect.bottom>0&&rect.top<innerHeight){event.preventDefault();jump(active+(event.key==='ArrowLeft'?-1:1))}}
+ });
+ reduced.addEventListener('change',()=>setup(true));
+ addEventListener('pageshow',event=>{if(event.persisted){ScrollTrigger?.refresh();ScrollTrigger?.update()}});
+ document.fonts.ready.then(()=>ScrollTrigger?.refresh());
+ setup();
+ const hashIndex=scenes.findIndex(scene=>`#${scene.id}`===location.hash);if(hashIndex>=0)requestAnimationFrame(()=>jump(hashIndex,true));
 })();

@@ -31,3 +31,26 @@ body:has([data-still-slideshow]) main { min-height: 0; }
 .still-photo { z-index: 0; }
 .still-photo.is-outgoing { opacity: 1; visibility: visible; pointer-events: none; z-index: 0; transition: none; }
 .still-photo.is-active { z-index: 1; }
+
+/* Horizontal, edge-to-edge photographic slide transitions. */
+.still-photo,.still-photo.is-outgoing,.still-photo.is-active { transition:none; }
+.still-photo-stage { touch-action:pinch-zoom; }
+.still-photo-close { position:absolute; top:98px; left:40px; z-index:5; font-size:11px; letter-spacing:.1em; }
+.still-photo-caption { top:160px; }
+.still-photo-controls { min-height:110px; justify-content:flex-end; }
+.still-photo-counter { gap:16px; }
+.still-photo-thumbnails { display:flex; align-items:center; gap:5px; width:max-content; max-width:min(30vw,300px); overflow-x:auto; scrollbar-width:none; }
+.still-photo-thumbnails::-webkit-scrollbar { display:none; }
+.casey-theme .still-photo-thumbnails button { flex:0 0 44px; width:44px; height:52px; min-width:0; min-height:0; padding:0; border:1px solid transparent; opacity:.55; }
+.casey-theme .still-photo-thumbnails button[aria-current=true] { border-color:currentColor; opacity:1; }
+.still-photo-thumbnails img { display:block; width:100%; height:100%; object-fit:cover; }
+.still-photo-counter>button { padding:0; }
+.still-photo-controls button:focus-visible,.still-photo-close:focus-visible { outline:1px solid currentColor; outline-offset:4px; }
+@media(max-width:800px) {
+ .still-photo-close { top:100px; left:25px; font-size:9px; }
+ .still-photo-caption { top:142px; }
+ .still-photo-controls { height:125px; }
+ .still-photo-counter { top:45px; width:100%; gap:12px; }
+ .still-photo-thumbnails { max-width:40vw; }
+ .casey-theme .still-photo-thumbnails button { flex-basis:34px; width:34px; height:42px; }
+}

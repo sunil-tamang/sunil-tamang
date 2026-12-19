@@ -57,7 +57,7 @@ layout: compress
 </div>
 {% include contact-modal.html %}
 <main id="main-content">{{ content }}</main>
-{% assign footerless_pages = '/,/contact/,/about/,/stills/,/films/,/mountaineering/,/summits/' | split: ',' %}
+{% assign footerless_pages = '/,/contact/,/about/,/stills/,/films/,/mountaineering/' | split: ',' %}
 {% unless footerless_pages contains page.url or page.layout == 'still-project' or page.layout == 'film' %}
 <footer class="casey-footer">
 <div class="casey-footer-top"><span>NEPAL · HIMALAYAS · WORLDWIDE</span><a href="{{ '/contact/' | relative_url }}">LET’S MAKE SOMETHING ↗</a></div>

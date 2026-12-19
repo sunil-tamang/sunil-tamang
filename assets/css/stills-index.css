@@ -1,0 +1,28 @@
+/* Stills only: editorial list with an unboxed, persistent hover photograph. */
+.project-directory.stills-directory { display:block; min-height:100svh; padding:clamp(155px,18vh,240px) 3vw 12vh; background:var(--casey-ink); overflow:visible; }
+.stills-directory::after { display:none; }
+.stills-directory .project-directory-heading { margin:0 0 clamp(42px,6vh,90px); }
+.casey-theme .stills-directory .project-directory-heading h1 { margin:0; font:inherit; font-size:clamp(14px,1.1vw,24px); font-weight:400; letter-spacing:.035em; line-height:1.4; }
+.stills-directory .project-directory-backdrops { position:fixed; inset:28vh 4vw auto auto; width:44vw; height:auto; aspect-ratio:16/9; z-index:1; pointer-events:none; background:transparent; overflow:hidden; }
+.stills-directory .project-directory-image { object-fit:cover; }
+.stills-directory .project-directory-names { position:relative; z-index:2; width:100%; max-width:none; margin:0; align-items:flex-start; gap:0; }
+.stills-directory .project-directory-link { display:block; width:fit-content; max-width:49%; margin:0; padding:7px 0; text-align:left; line-height:1.3; color:var(--casey-paper); opacity:.3; text-decoration:none; }
+.casey-theme .stills-directory .project-directory-link h2 { display:inline; font-size:clamp(15px,1.1vw,26px); font-weight:700; letter-spacing:-.025em; line-height:1.3; text-align:left; text-transform:uppercase; }
+.stills-directory .project-directory-link>span { display:inline; font-size:clamp(13px,1.1vw,24px); letter-spacing:.01em; line-height:1.3; margin:0; text-transform:uppercase; }
+.stills-directory .project-directory-link>span:first-of-type { margin-inline:8px; }
+.stills-directory .project-directory-link.is-active,.stills-directory .project-directory-link:hover,.stills-directory .project-directory-link:focus-visible { opacity:1; color:var(--casey-paper); text-decoration:none; }
+.stills-directory .project-directory-link::after { display:none; }
+.stills-directory .project-directory-link:focus-visible { outline:1px solid currentColor; outline-offset:5px; }
+@media(max-width:760px) {
+ .project-directory.stills-directory { display:flex; flex-direction:column; padding:145px 22px 42px; }
+ .stills-directory .project-directory-heading { order:0; }
+ .stills-directory .project-directory-backdrops { order:1; }
+ .stills-directory .project-directory-names { order:2; }
+ .stills-directory .project-directory-heading { margin-bottom:28px; }
+ .stills-directory .project-directory-backdrops { position:sticky; top:100px; inset-inline:auto; width:100%; margin:0 0 28px; z-index:1; }
+ .stills-directory .project-directory-heading { position:relative; }
+ .stills-directory .project-directory-link { max-width:100%; padding:9px 0; }
+ .casey-theme .stills-directory .project-directory-link h2 { font-size:17px; }
+ .stills-directory .project-directory-link>span { font-size:13px; }
+}
+@media(prefers-reduced-motion:reduce) { .stills-directory .project-directory-image,.stills-directory .project-directory-link { transition:none; transform:none; } }

@@ -3,52 +3,75 @@ layout: default
 title: Summits
 permalink: /summits/
 description: Sunil Tamang's mountain records, expeditions, and high-altitude film projects.
+scene_images:
+  everest: /assets/css/images/hero.jpg
+  baruntse-peak: /assets/css/images/stills/baruntse/IMG20241103075554.jpg
+  ama-dablam: /assets/css/images/films/everest-xander.jpg
+  mera-peak: /assets/css/images/stills/mera-peak/DJI_20250430120052_0051_D.jpg
+  island-peak: /assets/css/images/hero.jpg
+  lobuche-peak: /assets/css/images/lobuche.jpg
+  pisang-peak: /assets/css/images/stills/pisang-peak/01-banner19.jpg
+  langtang: /assets/css/images/hero.jpg
+scene_placeholders:
+  - island-peak
+  - langtang
 ---
 <link rel="stylesheet" href="{% include asset-url.html path='/assets/css/mountaineering.css' %}">
-<section class="mountaineering-archive" data-mountain-archive aria-labelledby="mountaineering-title">
-<div class="mountain-backgrounds" aria-hidden="true">
-<img class="mountain-portrait is-active" {% include responsive-image-attributes.html src='/assets/css/images/stills/banner01.jpg' sizes='140vw' %} src="{{ '/assets/css/images/stills/banner01.jpg' | relative_url }}" alt="" fetchpriority="high" decoding="async">
+<section class="summits-journey" data-summit-journey aria-labelledby="summits-title">
+<h1 class="summit-sr-only" id="summits-title">Summits — mountain and expedition archive</h1>
+<div class="summit-stage" data-summit-stage>
+<img class="summit-backplate" data-summit-backplate {% include responsive-image-attributes.html src=page.scene_images.everest sizes='100vw' %} src="{{ page.scene_images.everest | relative_url }}" alt="" decoding="async" aria-hidden="true">
 {% for mountain in site.data.summit %}
-{% assign photo = site.static_files | where: 'path', mountain.image | first %}
-{% if photo %}<img data-mountain-image="{{ mountain.archive_id }}" class="" {% include responsive-image-attributes.html src=mountain.image sizes='100vw' deferred=true %} data-src="{{ mountain.image | relative_url }}" alt="" decoding="async">{% endif %}
-{% endfor %}
-</div>
-{% assign film_total = 0 %}{% for mountain in site.data.summit %}{% for expedition in mountain.expeditions %}{% if expedition.type == 'film_project' %}{% assign film_total = film_total | plus: 1 %}{% endif %}{% endfor %}{% endfor %}
-{% assign ama_record = site.data.summit | where: 'archive_id', 'ama-dablam' | first %}
-<div class="mountain-intro">
-<p class="mountain-eyebrow">MOUNTAINEERING</p>
-<h1 id="mountaineering-title">Summits.</h1>
-<p class="mountain-intro-copy">A record of my expeditions, ascents, and high-altitude<br class="mountain-wide-break"> work across the Himalaya and beyond.</p>
-<dl class="mountain-statistics" aria-label="Archive statistics">
-<div><dt><p>MOUNTAINS</p></dt><dd>{{ site.data.summit.size }}</dd></div>
-<div><dt><p>FILM PROJECTS</p></dt><dd>{{ film_total }}</dd></div>
-<div><dt><p>AMA DABLAM<br>SUMMITS</p></dt><dd>{{ ama_record.summit_count | default: '—' }}</dd></div>
+{% assign scene_image = page.scene_images[mountain.archive_id] | default: mountain.image %}
+<article class="summit-scene{% if forloop.first %} is-current{% endif %}" id="scene-{{ mountain.archive_id }}" data-summit-scene="{{ mountain.archive_id }}" aria-labelledby="scene-name-{{ mountain.archive_id }}">
+<img class="summit-image" {% if forloop.first %}{% include responsive-image-attributes.html src=scene_image sizes='100vw' %} src="{{ scene_image | relative_url | uri_escape }}" fetchpriority="high"{% else %}{% include responsive-image-attributes.html src=scene_image sizes='100vw' deferred=true %} data-src="{{ scene_image | relative_url | uri_escape }}"{% endif %} alt="{% if page.scene_placeholders contains mountain.archive_id %}Illustrative Himalayan landscape from Sunil Tamang’s archive; a dedicated {{ mountain.name | escape }} photograph is pending{% else %}{{ mountain.name | escape }} expedition photograph from Sunil Tamang’s archive{% endif %}" decoding="async">
+{% unless forloop.first %}<noscript><img class="summit-image" {% include responsive-image-attributes.html src=scene_image sizes='100vw' %} src="{{ scene_image | relative_url | uri_escape }}" alt="{{ mountain.name | escape }} expedition archive" loading="lazy"></noscript>{% endunless %}
+<div class="summit-scene-shade" aria-hidden="true"></div>
+<div class="summit-caption" data-summit-caption>
+<p class="summit-eyebrow">{% if mountain.country %}{{ mountain.country | escape }} / {% endif %}MOUNTAIN ARCHIVE</p>
+<h2 id="scene-name-{{ mountain.archive_id }}">{{ mountain.name | escape }}</h2>
+<dl class="summit-scene-facts">
+<div><dt><small>ALTITUDE</small></dt><dd><p>{% if mountain.elevation_m %}{{ mountain.elevation_m }} m{% elsif mountain.elevation %}{{ mountain.elevation }} m{% else %}Not documented{% endif %}</p></dd></div>
+<div><dt><small>{% if mountain.expedition_years.size > 0 %}EXPEDITION YEAR{% if mountain.expedition_years.size > 1 %}S{% endif %}{% elsif mountain.year %}ARCHIVE YEAR{% else %}YEAR{% endif %}</small></dt><dd><p>{% if mountain.expedition_years.size > 0 %}{{ mountain.expedition_years | join: ', ' }}{% elsif mountain.year %}{{ mountain.year }}{% else %}Not documented{% endif %}</p></dd></div>
+{% if mountain.summit_count %}<div><dt><small>RECORDED SUMMITS</small></dt><dd><p>{{ mountain.summit_count }}</p></dd></div>{% endif %}
 </dl>
+<div class="summit-scene-links"><button type="button" data-summit-record="{{ mountain.archive_id }}" aria-controls="mountain-detail">EXPEDITION RECORD <span aria-hidden="true">↗</span></button>
+{% assign mountain_page = site.summits | where: 'slug', mountain.archive_id | first %}{% if mountain_page %}<a href="{{ mountain_page.url | relative_url }}">MOUNTAIN PAGE <span aria-hidden="true">↗</span></a>{% endif %}</div>
+{% if page.scene_placeholders contains mountain.archive_id %}<p class="summit-placeholder">Illustrative Himalayan archive image · Mountain photograph pending</p>{% endif %}
 </div>
-<div class="mountain-browse" data-mountain-browse>
+</article>
+{% endfor %}
+<div class="summit-atmosphere" aria-hidden="true"></div>
+<div class="summit-stage-label"><span>SUMMITS / HIMALAYA</span><button type="button" data-summit-index-open aria-controls="summit-index">EXPEDITION INDEX ( + )</button></div>
+<div class="summit-controls" data-summit-controls hidden>
+<p class="summit-counter"><output data-summit-current>01</output><span aria-hidden="true"> / </span><span>{% if site.data.summit.size < 10 %}0{% endif %}{{ site.data.summit.size }}</span></p>
+<p class="summit-scroll-hint" data-summit-scroll-hint>SCROLL TO EXPLORE</p>
+<div class="summit-chapter-buttons"><button type="button" data-summit-prev aria-label="Previous mountain">↑</button><button type="button" data-summit-next aria-label="Next mountain">↓</button></div>
+</div>
+<p class="summit-loading" data-summit-loading hidden>LOADING PHOTOGRAPH</p>
+<p class="summit-status summit-sr-only" data-summit-status aria-live="polite" aria-atomic="true"></p>
+</div>
+<dialog class="summit-overlay summit-index" id="summit-index" aria-labelledby="summit-index-title">
+<button class="summit-overlay-close" type="button" data-summit-index-close aria-label="Close expedition index">CLOSE ( × )</button>
+<p class="summit-eyebrow">MOUNTAINEERING</p><h2 id="summit-index-title">Expedition index.</h2>
 <div class="mountain-filters" role="group" aria-label="Filter mountain records">
 {% assign filters = 'all:All,8000m:8000m,7000m:7000m,6000m:6000m,first-ascents:First Ascents,film-projects:Film Projects,guiding:Guiding' | split: ',' %}
-{% for entry in filters %}{% assign filter = entry | split: ':' %}
-<button type="button" data-mountain-filter="{{ filter[0] }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ filter[1] }} <span data-filter-count></span></button>
-{% endfor %}
+{% for entry in filters %}{% assign filter = entry | split: ':' %}<button type="button" data-mountain-filter="{{ filter[0] }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ filter[1] }} <span data-filter-count></span></button>{% endfor %}
 </div>
-<div class="mountain-index" data-mountain-index>
+<div class="mountain-index">
 {% for mountain in site.data.summit %}
 {% assign is_first_ascent = mountain.first_ascent %}{% assign is_guiding = mountain.guiding %}{% assign is_film = false %}{% if mountain.film_projects.size > 0 %}{% assign is_film = true %}{% endif %}{% for event in mountain.expeditions %}{% if event.first_ascent == true %}{% assign is_first_ascent = true %}{% endif %}{% if event.guiding == true %}{% assign is_guiding = true %}{% endif %}{% if event.type == 'film_project' %}{% assign is_film = true %}{% endif %}{% endfor %}
 {% capture tags %}all {% if mountain.elevation_m >= 8000 %}8000m{% elsif mountain.elevation_m >= 7000 %}7000m{% elsif mountain.elevation_m >= 6000 %}6000m{% endif %} {% if is_first_ascent == true %}first-ascents{% endif %} {% if is_film %}film-projects{% endif %} {% if is_guiding == true %}guiding{% endif %}{% endcapture %}
-<button class="mountain-name" type="button" data-mountain="{{ mountain.archive_id }}" data-tags="{{ tags | strip }}" aria-controls="mountain-detail" aria-expanded="false">
-<h2>{{ mountain.name | escape }}</h2><p>{% if mountain.elevation_m >= 1000 %}{% assign elevation_high = mountain.elevation_m | divided_by: 1000 %}{% assign elevation_low = mountain.elevation_m | modulo: 1000 | prepend: '000' | slice: -3, 3 %}{{ elevation_high }},{{ elevation_low }} m{% elsif mountain.elevation %}{{ mountain.elevation }} m{% else %}—{% endif %}</p>
-</button>
+<button class="mountain-name" type="button" data-mountain="{{ mountain.archive_id }}" data-tags="{{ tags | strip }}"><h3>{{ mountain.name | escape }}</h3><small>{% if mountain.elevation_m %}{{ mountain.elevation_m }} m{% else %}Altitude not documented{% endif %}</small></button>
 {% endfor %}
 </div>
-<p class="mountain-empty" data-mountain-empty hidden>No documented records for this filter.</p>
-<button class="mountain-more" type="button" data-mountain-more aria-expanded="false" hidden>Show More</button>
-<button class="mountain-history" data-mountain-history type="button" aria-controls="mountain-detail" aria-expanded="false">View full expedition history <span aria-hidden="true">↗</span></button>
-<p class="mountain-status" data-mountain-status role="status" aria-live="polite"></p>
-</div>
-<dialog class="mountain-detail" id="mountain-detail" aria-labelledby="mountain-detail-title">
-<button class="mountain-detail-close" type="button" data-mountain-close aria-label="Close expedition details">CLOSE ( × )</button>
-<div data-mountain-detail-content></div>
+<p data-mountain-empty hidden>No documented records for this filter.</p>
+{% assign film_total = 0 %}{% for mountain in site.data.summit %}{% for expedition in mountain.expeditions %}{% if expedition.type == 'film_project' %}{% assign film_total = film_total | plus: 1 %}{% endif %}{% endfor %}{% endfor %}
+<p class="summit-index-summary">{{ site.data.summit.size }} mountains · {{ film_total }} film projects</p>
+<button class="mountain-history" data-mountain-history type="button" aria-controls="mountain-detail">VIEW FULL EXPEDITION HISTORY <span aria-hidden="true">↗</span></button>
+</dialog>
+<dialog class="summit-overlay mountain-detail" id="mountain-detail" aria-labelledby="mountain-detail-title">
+<button class="summit-overlay-close" type="button" data-mountain-close aria-label="Close expedition details">CLOSE ( × )</button><div data-mountain-detail-content></div>
 </dialog>
 {% for mountain in site.data.summit %}
 <template data-mountain-record="{{ mountain.archive_id }}">
